@@ -1,15 +1,12 @@
-# Smart AI Study Companion
+# 2027 수능 D-Day & AI 일일 메이트 웹앱
 
-Vercel 배포용 스마트 AI 공부 도우미 웹앱 프로젝트입니다.
+## 디렉토리 구조
+- `index.html`: 상단 D-Day 계산 및 화이트/블루 톤 UI
+- `api/generate.js`: Gemini 2.0 Flash 호출 서버리스 함수
+- `package.json`: 의존성 정의 파일
 
-## 프로젝트 구성
-- `index.html`: 프론트엔드 인터페이스 (화면 잠금, 공부 타이머, 재화 적립, 타임테이블, 알람)
-- `api/generate.js`: Vercel Serverless Function (Gemini API 서버리스 호출)
-- `package.json`: `@google/genai` 패키지 의존성
-- `vercel.json`: 라우팅 및 빌드 설정
-
-## 배포 방법
-1. 이 압축파일의 해제된 내용 전체를 GitHub 저장소에 커밋/푸시합니다.
-2. [Vercel](https://vercel.com) 대시보드에서 해당 레포지토리를 불러옵니다.
-3. **Environment Variables** 메뉴에서 `GEMINI_API_KEY` 환경변수에 Google Gemini API Key를 입력합니다.
-4. 배포(Deploy)를 완료합니다.
+## Vercel 배포 가이드
+1. Vercel 프로젝트 생성 후 GitHub 저장소 연결
+2. Environment Variables(환경변수) 설정:
+   - Key: `GEMINI_API_KEY`
+   - Value: 구글 AI 스튜디오 API 키

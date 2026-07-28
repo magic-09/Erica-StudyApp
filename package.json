@@ -1,8 +1,8 @@
 {
-  "name": "ai-study-helper",
+  "name": "sat-2027-dday-app",
   "version": "1.0.0",
   "private": true,
   "dependencies": {
-    "@google/genai": "^0.1.1"
+    "@google/generative-ai": "^0.22.0"
   }
 }
