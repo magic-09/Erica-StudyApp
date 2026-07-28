@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>공부 보조 웹앱 (Study Assistant)</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <!-- 메인 메인 레이아웃 (기획안 레이아웃 대치) -->
+  <div class="app-container">
+    
+    <!-- 좌측 메인 영역 -->
+    <main class="main-content">
+      
+      <!-- 상단: D-DAY 및 캘린더 -->
+      <section class="card dday-section">
+        <div>
+          <div class="dday-title" id="dday-display">D-114</div>
+          <div class="dday-subtitle">2026학년도 대학수학능력시험 기준</div>
+        </div>
+        <button class="calendar-btn" id="btn-calendar">
+          📅 캘린더
+        </button>
+      </section>
+
+      <!-- 중앙: 타이머 -->
+      <section class="card timer-section">
+        <div class="timer-display" id="timer-display">00:00:00</div>
+        <div class="timer-controls">
+          <button class="play-btn" id="btn-timer-toggle" title="타이머 시작/일시정지">
+            ▶
+          </button>
+        </div>
+      </section>
+
+      <!-- 하단: 계획 내역 및 추가 -->
+      <section class="card plan-section">
+        <div class="plan-header">
+          <h3>오늘의 학습 계획</h3>
+          <button class="add-plan-btn" id="btn-add-plan">➕ 계획 추가</button>
+        </div>
+        <ul class="plan-list" id="plan-list">
+          <li class="plan-item">📌 수학 모의고사 1회 풀고 오답노트 정리</li>
+          <li class="plan-item">📌 영어 단어 50개 암기 및 테스트</li>
+        </ul>
+      </section>
+
+    </main>
+
+    <!-- 우측 사이드바 버튼 목록 -->
+    <aside class="sidebar">
+      <button class="nav-btn" id="btn-allowed-apps">
+        <span>📱 허용앱 설정</span>
+        <small style="color:var(--text-muted)">시간/기록</small>
+      </button>
+
+      <button class="nav-btn" id="btn-ai-grade">
+        <span>🤖 AI 성적 관리</span>
+        <small style="color:var(--accent)">Gemini 연동</small>
+      </button>
+
+      <button class="nav-btn" id="btn-store">
+        <span>🛒 상점</span>
+      </button>
+
+      <button class="nav-btn" id="btn-community">
+        <span>💬 게시판</span>
+      </button>
+    </aside>
+
+  </div>
+
+  <!-- 모듈식 공통 모달 팝업 -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-title">기능 제목</h3>
+        <button class="modal-close" id="modal-close">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-body">
+        <!-- 동적으로 콘텐츠가 삽입됩니다 -->
+      </div>
+      <div class="modal-footer" id="modal-footer">
+        <button class="btn-primary" id="modal-confirm">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 버튼별 이벤트 스텁 및 핸들러 연결 JS -->
+  <script src="/app.js"></script>
+</body>
+</html>

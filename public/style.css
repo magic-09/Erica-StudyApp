@@ -1,0 +1,321 @@
+/* ==========================================================================
+   DESIGN THEME CONFIGURATION (디자인 테마 설정)
+   색상이나 폰트, 스타일 변경 시 아래 CSS 변수만 수정하면 전체 앱에 즉시 적용됩니다.
+   ========================================================================== */
+:root {
+  /* Main Navy Color Palette */
+  --bg-color: #0f172a;            /* 전체 배경: 어두운 남색 (Slate 900) */
+  --card-bg: #1e293b;             /* 카드 및 패널 배경: 중간 남색 (Slate 800) */
+  --card-border: #334155;         /* 테두리 색상 (Slate 700) */
+  --primary: #3b82f6;             /* 포인트/액션 컬러: 남색 계열 블루 (Blue 500) */
+  --primary-hover: #2563eb;       /* 버튼 호버 색상 */
+  --accent: #38bdf8;              /* 강조 색상: 밝은 하늘색 (Sky 400) */
+  --text-main: #f8fafc;           /* 메인 텍스트: 선명한 흰색 (Slate 50) */
+  --text-muted: #94a3b8;          /* 보조 텍스트: 회색빛 남색 (Slate 400) */
+  --danger: #ef4444;              /* 삭제/경고 컬러 */
+  --success: #10b981;             /* 성공/시작 컬러 */
+
+  /* UI Styling Properties */
+  --border-radius: 12px;          /* 모서리 라운딩 */
+  --transition-speed: 0.25s;      /* 애니메이션 속도 */
+  --font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Reset & Base Styles */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+/* App Outer Frame (주어진 기획안의 큰 직사각형) */
+.app-container {
+  width: 100%;
+  max-width: 1100px;
+  height: 750px;
+  background-color: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--border-radius);
+  display: flex;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+}
+
+/* Left Main Area */
+.main-content {
+  flex: 1;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  border-right: 1px solid var(--card-border);
+  overflow-y: auto;
+}
+
+/* Right Sidebar Navigation */
+.sidebar {
+  width: 280px;
+  background-color: rgba(15, 23, 42, 0.4);
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Section Cards */
+.card {
+  background-color: rgba(15, 23, 42, 0.6);
+  border: 1px solid var(--card-border);
+  border-radius: var(--border-radius);
+  padding: 20px;
+  position: relative;
+}
+
+/* Top Area: D-Day & Calendar */
+.dday-section {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.dday-title {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--accent);
+}
+
+.dday-subtitle {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  text-align: center;
+  margin-top: 4px;
+}
+
+.calendar-btn {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: 1px solid var(--card-border);
+  color: var(--text-main);
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  transition: all var(--transition-speed);
+}
+
+.calendar-btn:hover {
+  background-color: var(--primary);
+  border-color: var(--primary);
+}
+
+/* Middle Area: Timer Display */
+.timer-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 20px;
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.8) 0%, rgba(15, 23, 42, 0.8) 100%);
+}
+
+.timer-display {
+  font-size: 4rem;
+  font-weight: 700;
+  font-family: 'Courier New', Courier, monospace;
+  letter-spacing: 4px;
+  color: var(--text-main);
+  margin-bottom: 16px;
+  text-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+}
+
+.timer-controls {
+  display: flex;
+  gap: 12px;
+}
+
+.play-btn {
+  background-color: var(--primary);
+  color: white;
+  border: none;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 1.5rem;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+  transition: transform var(--transition-speed), background-color var(--transition-speed);
+}
+
+.play-btn:hover {
+  background-color: var(--primary-hover);
+  transform: scale(1.05);
+}
+
+/* Bottom Area: Plan List */
+.plan-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.plan-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.plan-header h3 {
+  font-size: 1.1rem;
+  color: var(--text-main);
+}
+
+.add-plan-btn {
+  background-color: transparent;
+  border: 1px dashed var(--accent);
+  color: var(--accent);
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: all var(--transition-speed);
+}
+
+.add-plan-btn:hover {
+  background-color: rgba(56, 189, 248, 0.1);
+}
+
+.plan-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.plan-item {
+  background-color: rgba(15, 23, 42, 0.5);
+  border: 1px solid var(--card-border);
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Sidebar Navigation Buttons */
+.nav-btn {
+  width: 100%;
+  padding: 14px 16px;
+  background-color: var(--card-bg);
+  border: 1px solid var(--card-border);
+  color: var(--text-main);
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  font-size: 0.95rem;
+  font-weight: 500;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: all var(--transition-speed);
+}
+
+.nav-btn:hover {
+  border-color: var(--accent);
+  background-color: rgba(56, 189, 248, 0.05);
+  transform: translateX(3px);
+}
+
+/* Modal Popup Styles */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-speed);
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-box {
+  background-color: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--border-radius);
+  width: 90%;
+  max-width: 500px;
+  padding: 24px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.modal-body {
+  margin-bottom: 20px;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.btn-primary {
+  background-color: var(--primary);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+}
