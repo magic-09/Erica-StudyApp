@@ -1,143 +1,367 @@
 /**
- * ==========================================================================
- * 팀원 협업용 핸들러 스텁 (Team Action Handlers)
- * --------------------------------------------------------------------------
- * 팀원들이 각 버튼의 실제 로직 구현 시 아래의 함수들 내부만 작성하면 됩니다.
- * ==========================================================================
+ * 독립 모듈 및 통합용 코드 (CoinModule, StudyTimerModule & AllowedAppsModule)
  */
 
-const AppHandlers = {
-  // 1. 캘린더 버튼 클릭 시
-  onCalendarClick: () => {
-    openModal("캘린더 기능", "캘린더 달력 및 일정 관리 로직을 이곳에 구현하세요.");
-  },
+/* ==========================================================================
+   [★ 코인 규칙 설정 메모 ★]
+   테스트를 마치고 실제 서비스에 적용하실 때는 아래의 숫자를 수정하세요!
+   ========================================================================== */
+const COIN_CONFIG = {
+  // TODO: 테스트용 임시 설정 (현재: 5초마다 10코인)
+  // 실제 서비스용(5분당 10코인)으로 변경하려면 아래 SECONDS_PER_UNIT 숫자를 300으로 바꾸세요. (5분 = 300초)
+  SECONDS_PER_UNIT: 5,   // 코인 적립 단위 시간(초) -> [수정 포인트: 5를 300으로 수정]
+  REWARD_COINS: 10       // 지급할 코인 수량 (10코인)
+};
 
-  // 2. 타이머 시작/일시정지 버튼 클릭 시
-  onTimerToggle: (isTimerRunning) => {
-    console.log("타이머 토글 상태:", isTimerRunning);
-  },
+// --- 0. 코인 관리 모듈 (Coin Module) ---
+const CoinModule = {
+  STORAGE_KEY: 'study_app_user_coins',
+  coins: 0,
 
-  // 3. 계획 추가 버튼 클릭 시
-  onAddPlan: () => {
-    const planText = prompt("새로운 학습 계획을 입력하세요:");
-    if (planText) {
-      const planList = document.getElementById("plan-list");
-      const li = document.createElement("li");
-      li.className = "plan-item";
-      li.textContent = "📌 " + planText;
-      planList.appendChild(li);
-    }
-  },
-
-  // 4. 허용앱 설정 및 사용시간 기록 확인 버튼 클릭 시
-  onAllowedAppsClick: () => {
-    openModal(
-      "허용앱 설정 및 기록", 
-      "• 허용된 앱 추가/삭제 목록<br>• 사용 권한 시간 및 스크린타임 기록 확인"
-    );
-  },
-
-  // 5. AI 성적 관리 버튼 클릭 시 (Gemini API 호출 함수와 연동 예시)
-  onAIGradeClick: async () => {
-    openModal("AI 성적 관리 (Gemini 2.5)", "Gemini AI 분석을 요청하는 중입니다...");
-    
+  init: function() {
     try {
-      // Vercel Serverless Function 호출
-      const response = await fetch('/api/generate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: "수능 성적 향상을 위한 학습 조언 2줄 작성해줘." })
-      });
-      
-      const data = await response.json();
-      if (data.result) {
-        document.getElementById("modal-body").innerHTML = `<p style="white-space:pre-line;">${data.result}</p>`;
-      } else {
-        document.getElementById("modal-body").innerText = "오류: " + (data.error || "응답을 가져올 수 없습니다.");
-      }
-    } catch (err) {
-      document.getElementById("modal-body").innerText = "서버 통신 실패: " + err.message;
+      const saved = localStorage.getItem(this.STORAGE_KEY);
+      this.coins = saved ? parseInt(saved, 10) : 0;
+    } catch(e) {
+      this.coins = 0;
     }
+    return this.coins;
   },
 
-  // 6. 상점 버튼 클릭 시
-  onStoreClick: () => {
-    openModal("상점", "학습 포인트/보상 아이템 상점 화면 로직 구현 구역입니다.");
+  addCoins: function(amount) {
+    this.coins += amount;
+    this.save();
+    return this.coins;
   },
 
-  // 7. 게시판 버튼 클릭 시
-  onCommunityClick: () => {
-    openModal("게시판", "질의응답 및 학습 커뮤니티 게시판 구현 구역입니다.");
+  save: function() {
+    try {
+      localStorage.setItem(this.STORAGE_KEY, this.coins.toString());
+    } catch(e) {}
   }
 };
 
-/* ==========================================================================
-   UI Event Listeners & UI Binding (UI와 이벤트 연결 모듈)
-   ========================================================================== */
+// --- 1. 메인 공부 타이머 로직 ---
+const StudyTimerModule = {
+  seconds: 0,
+  timerInterval: null,
+  isRunning: false,
+  records: [],
 
-let isTimerRunning = false;
-let timerInterval = null;
-let seconds = 0;
+  start: function(onTick) {
+    if (this.isRunning) return;
+    this.isRunning = true;
+    this.timerInterval = setInterval(() => {
+      this.seconds++;
+      
+      /* [메인 타이머로만 코인 적립] */
+      if (this.seconds % COIN_CONFIG.SECONDS_PER_UNIT === 0) {
+        CoinModule.addCoins(COIN_CONFIG.REWARD_COINS);
+        updateCoinUI();
+      }
 
-document.addEventListener("DOMContentLoaded", () => {
-  // 1. D-Day 자동 계산 (2026년 수능일 기준: 2026년 11월 19일)
-  calculateDDay();
+      if (typeof onTick === 'function') {
+        onTick(this.getFormattedTime(this.seconds));
+      }
+    }, 1000);
+  },
 
-  // 2. 각 UI 버튼과 팀원 핸들러 스텁 연결
-  document.getElementById("btn-calendar").addEventListener("click", AppHandlers.onCalendarClick);
-  document.getElementById("btn-add-plan").addEventListener("click", AppHandlers.onAddPlan);
-  document.getElementById("btn-allowed-apps").addEventListener("click", AppHandlers.onAllowedAppsClick);
-  document.getElementById("btn-ai-grade").addEventListener("click", AppHandlers.onAIGradeClick);
-  document.getElementById("btn-store").addEventListener("click", AppHandlers.onStoreClick);
-  document.getElementById("btn-community").addEventListener("click", AppHandlers.onCommunityClick);
-
-  // 3. 타이머 제어 연결
-  const timerBtn = document.getElementById("btn-timer-toggle");
-  timerBtn.addEventListener("click", () => {
-    isTimerRunning = !isTimerRunning;
-    timerBtn.textContent = isTimerRunning ? "⏸" : "▶";
+  stop: function() {
+    if (!this.isRunning) return null;
+    clearInterval(this.timerInterval);
+    this.isRunning = false;
     
-    if (isTimerRunning) {
-      timerInterval = setInterval(updateTimerDisplay, 1000);
+    // [조건 3] 메인 타이머가 중단될 때, 켜져 있던 모든 허용앱 타이머도 자동으로 전부 끕니다.
+    AllowedAppsModule.stopAllTimers();
+
+    const record = {
+      id: Date.now(),
+      durationSeconds: this.seconds,
+      formattedTime: this.getFormattedTime(this.seconds),
+      timestamp: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    };
+    
+    this.records.unshift(record);
+    return record;
+  },
+
+  reset: function() {
+    clearInterval(this.timerInterval);
+    this.isRunning = false;
+    this.seconds = 0;
+
+    // 메인 타이머 리셋 시에도 실행 중인 허용앱 타이머를 정지합니다.
+    AllowedAppsModule.stopAllTimers();
+
+    return this.getFormattedTime(0);
+  },
+
+  getFormattedTime: function(sec) {
+    const hrs = String(Math.floor(sec / 3600)).padStart(2, '0');
+    const mins = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+    const secs = String(sec % 60).padStart(2, '0');
+    return `${hrs}:${mins}:${secs}`;
+  }
+};
+
+// --- 2. 허용 앱 데이터 & 앱별 시간 측정 모듈 ---
+const AllowedAppsModule = {
+  STORAGE_KEY: 'study_app_allowed_apps',
+  apps: [],
+  activeIntervals: {},
+
+  init: function() {
+    let saved = null;
+    try {
+      saved = localStorage.getItem(this.STORAGE_KEY);
+    } catch(e) {}
+
+    if (saved) {
+      try { 
+        this.apps = JSON.parse(saved); 
+      } catch(e) { 
+        this.apps = []; 
+      }
     } else {
-      clearInterval(timerInterval);
+      this.apps = [
+        { id: 1, name: 'EBSi', url: 'ebsi.co.kr', icon: '📚', totalSeconds: 0, isRunning: false },
+        { id: 2, name: '노션 (Notion)', url: 'notion.so', icon: '📝', totalSeconds: 0, isRunning: false }
+      ];
+      this.save();
     }
-    AppHandlers.onTimerToggle(isTimerRunning);
-  });
+    
+    this.apps.forEach(app => { app.isRunning = false; });
+    return this.apps;
+  },
 
-  // 4. 모달 닫기
-  document.getElementById("modal-close").addEventListener("click", closeModal);
-  document.getElementById("modal-confirm").addEventListener("click", closeModal);
-});
+  addApp: function(name, url) {
+    const newApp = {
+      id: Date.now(),
+      name: name,
+      url: url || '',
+      icon: '📱',
+      totalSeconds: 0,
+      isRunning: false
+    };
+    this.apps.push(newApp);
+    this.save();
+    return newApp;
+  },
 
-// D-Day 계산 함수
-function calculateDDay() {
-  const targetDate = new Date("2026-11-19T00:00:00"); // 2026 수능일
-  const today = new Date();
-  const diffTime = targetDate - today;
-  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-  const ddayElement = document.getElementById("dday-display");
-  if (ddayElement) {
-    ddayElement.textContent = diffDays >= 0 ? `D-${diffDays}` : `D+${Math.abs(diffDays)}`;
+  removeApp: function(id) {
+    this.stopTimer(id);
+    this.apps = this.apps.filter(app => app.id !== id);
+    this.save();
+  },
+
+  startTimer: function(id, onTick) {
+    // [조건 2] 메인 타이머가 켜져 있지 않다면 경고창을 띄우고 동작하지 않습니다.
+    if (!StudyTimerModule.isRunning) {
+      alert("메인 공부 타이머가 시작되어 있을 때만 허용 앱을 켤 수 있습니다!");
+      return;
+    }
+
+    const app = this.apps.find(a => a.id === id);
+    if (!app || app.isRunning) return;
+
+    app.isRunning = true;
+    this.save();
+
+    this.activeIntervals[id] = setInterval(() => {
+      app.totalSeconds++;
+      this.save();
+
+      // [조건 1] 허용 앱 사용 시간으로는 코인이 오르지 않도록 코인 지급 코드 제거
+
+      if (typeof onTick === 'function') {
+        onTick(StudyTimerModule.getFormattedTime(app.totalSeconds));
+      }
+    }, 1000);
+  },
+
+  stopTimer: function(id) {
+    const app = this.apps.find(a => a.id === id);
+    if (this.activeIntervals[id]) {
+      clearInterval(this.activeIntervals[id]);
+      delete this.activeIntervals[id];
+    }
+    if (app) {
+      app.isRunning = false;
+      this.save();
+    }
+  },
+
+  // 모든 허용앱 타이머 일괄 정지 함수 (메인 타이머 멈출 때 실행됨)
+  stopAllTimers: function() {
+    this.apps.forEach(app => {
+      if (app.isRunning) {
+        this.stopTimer(app.id);
+      }
+    });
+    // UI 재반영
+    renderAppGrid();
+  },
+
+  save: function() {
+    try {
+      localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.apps));
+    } catch(e) {}
+  }
+};
+
+// 화면 코인 UI 업데이트 함수
+function updateCoinUI() {
+  const coinDisplay = document.getElementById("coin-display");
+  if (coinDisplay) {
+    coinDisplay.textContent = CoinModule.coins;
   }
 }
 
-// 타이머 업데이트
-function updateTimerDisplay() {
-  seconds++;
-  const hrs = String(Math.floor(seconds / 3600)).padStart(2, '0');
-  const mins = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
-  const secs = String(seconds % 60).padStart(2, '0');
-  document.getElementById("timer-display").textContent = `${hrs}:${mins}:${secs}`;
+// 허용 앱 목록 카드 및 시간 측정 버튼 렌더링 함수
+function renderAppGrid() {
+  const appGrid = document.getElementById("app-grid");
+  if (!appGrid) return;
+  appGrid.innerHTML = "";
+  
+  AllowedAppsModule.apps.forEach(app => {
+    const card = document.createElement("div");
+    card.className = "app-card";
+    
+    const formattedAppTime = StudyTimerModule.getFormattedTime(app.totalSeconds || 0);
+
+    card.innerHTML = `
+      <div class="app-info">
+        <div class="app-icon">${app.icon}</div>
+        <div>
+          <div class="app-name">${app.name}</div>
+          <small style="color:var(--text-muted); font-size:0.75rem;">${app.url || '허용됨'}</small>
+        </div>
+      </div>
+
+      <div class="app-actions">
+        <span class="app-timer-badge" id="app-timer-${app.id}">${formattedAppTime}</span>
+        <button class="btn ${app.isRunning ? 'btn-danger' : 'btn-success'}" id="btn-toggle-app-${app.id}">
+          ${app.isRunning ? '⏹ 사용 중지' : '▶ 사용 시작'}
+        </button>
+        <button class="btn-icon" id="btn-delete-app-${app.id}" title="삭제">&times;</button>
+      </div>
+    `;
+
+    appGrid.appendChild(card);
+
+    const toggleBtn = document.getElementById(`btn-toggle-app-${app.id}`);
+    const timerBadge = document.getElementById(`app-timer-${app.id}`);
+
+    if (toggleBtn) {
+      toggleBtn.onclick = function() {
+        if (app.isRunning) {
+          AllowedAppsModule.stopTimer(app.id);
+          toggleBtn.className = "btn btn-success";
+          toggleBtn.textContent = "▶ 사용 시작";
+        } else {
+          AllowedAppsModule.startTimer(app.id, (timeStr) => {
+            if (timerBadge) timerBadge.textContent = timeStr;
+          });
+          if (app.isRunning) {
+            toggleBtn.className = "btn btn-danger";
+            toggleBtn.textContent = "⏹ 사용 중지";
+          }
+        }
+      };
+    }
+
+    const deleteBtn = document.getElementById(`btn-delete-app-${app.id}`);
+    if (deleteBtn) {
+      deleteBtn.onclick = function() {
+        AllowedAppsModule.removeApp(app.id);
+        renderAppGrid();
+      };
+    }
+  });
 }
 
-// 모달 열기/닫기 도우미
-function openModal(title, bodyHtml) {
-  document.getElementById("modal-title").innerText = title;
-  document.getElementById("modal-body").innerHTML = bodyHtml;
-  document.getElementById("modal-overlay").classList.add("active");
+// --- 3. DOM 바인딩 및 이벤트 ---
+function initApp() {
+  CoinModule.init();
+  updateCoinUI();
+
+  const timerDisplay = document.getElementById("timer-display");
+  const btnStart = document.getElementById("btn-timer-start");
+  const btnStop = document.getElementById("btn-timer-stop");
+  const btnReset = document.getElementById("btn-timer-reset");
+  const recordList = document.getElementById("record-list");
+  const appForm = document.getElementById("form-add-app");
+
+  if (btnStart) {
+    btnStart.onclick = function() {
+      StudyTimerModule.start((formatted) => {
+        if (timerDisplay) timerDisplay.textContent = formatted;
+      });
+      btnStart.disabled = true;
+      if (btnStop) btnStop.disabled = false;
+    };
+  }
+
+  if (btnStop) {
+    btnStop.onclick = function() {
+      const record = StudyTimerModule.stop();
+      if (btnStart) btnStart.disabled = false;
+      btnStop.disabled = true;
+
+      if (record) {
+        renderRecords();
+      }
+    };
+  }
+
+  if (btnReset) {
+    btnReset.onclick = function() {
+      const resetTime = StudyTimerModule.reset();
+      if (timerDisplay) timerDisplay.textContent = resetTime;
+      if (btnStart) btnStart.disabled = false;
+      if (btnStop) btnStop.disabled = true;
+    };
+  }
+
+  function renderRecords() {
+    if (!recordList) return;
+    recordList.innerHTML = "";
+    if (StudyTimerModule.records.length === 0) {
+      recordList.innerHTML = `<li class="record-item" style="color:var(--text-muted)">기록된 공부 시간이 없습니다.</li>`;
+      return;
+    }
+    StudyTimerModule.records.forEach(rec => {
+      const li = document.createElement("li");
+      li.className = "record-item";
+      li.innerHTML = `
+        <span>⏱ <strong>${rec.formattedTime}</strong> 측정 완료</span>
+        <span style="color:var(--text-muted); font-size:0.8rem;">${rec.timestamp}</span>
+      `;
+      recordList.appendChild(li);
+    });
+  }
+
+  AllowedAppsModule.init();
+  renderAppGrid();
+
+  if (appForm) {
+    appForm.onsubmit = function(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById("input-app-name");
+      const urlInput = document.getElementById("input-app-url");
+
+      if (nameInput && nameInput.value.trim() !== "") {
+        AllowedAppsModule.addApp(nameInput.value.trim(), urlInput ? urlInput.value.trim() : "");
+        nameInput.value = "";
+        if (urlInput) urlInput.value = "";
+        renderAppGrid();
+      }
+    };
+  }
 }
 
-function closeModal() {
-  document.getElementById("modal-overlay").classList.remove("active");
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initApp);
+} else {
+  initApp();
 }

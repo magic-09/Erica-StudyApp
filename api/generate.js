@@ -1,6 +1,3 @@
-// Vercel Serverless Function for Gemini API Integration
-// 환경 변수 GEMINI_API_KEY를 안전하게 활용합니다.
-
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'POST 요청만 지원합니다.' });
@@ -36,13 +33,13 @@ export default async function handler(req, res) {
     const data = await response.json();
 
     if (!response.ok) {
-      return res.status(response.status).json({ error: data.error?.message || 'Gemini API 호출 오류' });
+      return res.status(response.status).json({ error: data.error?.message || 'Gemini API 오류' });
     }
 
-    const generatedText = data.candidates?.[0]?.content?.parts?.[0]?.text || "응답 내용이 없습니다.";
+    const generatedText = data.candidates?.[0]?.content?.parts?.[0]?.text || "응답이 없습니다.";
     return res.status(200).json({ result: generatedText });
 
   } catch (err) {
-    return res.status(500).json({ error: '서버 내부 오류: ' + err.message });
+    return res.status(500).json({ error: '서버 에러: ' + err.message });
   }
 }
